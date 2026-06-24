@@ -7,13 +7,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Configuración de la conexión a PostgreSQL
+// --- CONFIGURACIÓN PARA LA NUBE (RENDER) ---
 const pool = new Pool({
-    user: 'postgres',
-    host: 'localhost',
-    database: 'waynorte_db',
-    password: '1234', // <-- Pon tu contraseña real aquí
-    port: 5432,
+    connectionString: process.env.DATABASE_URL,
+    ssl: {
+        rejectUnauthorized: false // Permiso obligatorio de seguridad para la nube
+    }
 });
 
 // --- RUTA 1: Obtener todos los marcadores ---
@@ -68,7 +67,6 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-
 // --- RUTA 4: Guardar un comentario nuevo (NUEVA) ---
 app.post('/api/comentarios', async (req, res) => {
     const { marcador_id, usuario_id, texto, estrellas } = req.body;
@@ -86,7 +84,6 @@ app.post('/api/comentarios', async (req, res) => {
 });
 
 // --- RUTA 5: Obtener comentarios de un marcador específico (NUEVA) ---
-// Usamos un JOIN para traer el email del usuario que escribió el comentario de forma automática
 app.get('/api/comentarios/:marcadorId', async (req, res) => {
     const { marcadorId } = req.params;
 
@@ -118,8 +115,9 @@ app.delete('/api/comentarios/:id', async (req, res) => {
     }
 });
 
-
-const PORT = 3000;
+// --- INICIO DEL SERVIDOR ---
+// Actualizado para que Render asigne el puerto automáticamente
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Servidor de WayNorte corriendo impecable en http://localhost:${PORT}`);
+    console.log(`Servidor de WayNorte corriendo en el puerto ${PORT}`);
 });
